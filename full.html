@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ارائه کامل — ارزیابی ریسک بیمه سامان</title>
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+  <style>
+
+    :root {
+      --bg: #0f172a; --text: #f1f5f9; --mute: #94a3b8;
+      --primary: #2563eb; --accent: #0ea5e9;
+      --green: #10b981; --yellow: #f59e0b; --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Vazirmatn', Tahoma, sans-serif;
+    }
+    #deck {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 4.5vh 6vw 10vh;
+      background: linear-gradient(160deg, #0f172a 0%, #1e293b 55%, #0f172a 100%);
+      overflow-y: auto;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(12px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+      z-index: 1;
+    }
+    h1 {
+      font-size: clamp(28px, 4vw, 48px);
+      font-weight: 800;
+      line-height: 1.35;
+      margin-bottom: 16px;
+    }
+    h1 span {
+      background: linear-gradient(90deg, #38bdf8, #a5f3fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    h2 {
+      font-size: clamp(26px, 3.2vw, 38px);
+      font-weight: 800;
+      margin-bottom: 20px;
+      color: #e2e8f0;
+      line-height: 1.35;
+    }
+    h3 {
+      font-size: clamp(17px, 1.8vw, 21px);
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-bottom: 8px;
+    }
+    p, li {
+      font-size: clamp(17px, 1.9vw, 21px);
+      color: #cbd5e1;
+      line-height: 1.75;
+    }
+    ul, ol { margin: 8px 28px 0 0; }
+    li { margin-bottom: 8px; }
+    .badge {
+      display: inline-block;
+      background: rgba(14,165,233,0.15);
+      border: 1px solid rgba(14,165,233,0.35);
+      color: #7dd3fc;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 15px;
+      margin-bottom: 18px;
+    }
+    .num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      border-radius: 9px;
+      font-weight: 800;
+      font-size: 14px;
+      margin-left: 10px;
+      vertical-align: middle;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 14px;
+      margin-top: 22px;
+    }
+    .stat {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      padding: 20px 14px;
+      text-align: center;
+      min-height: 100px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .stat .n {
+      font-size: clamp(24px, 3vw, 32px);
+      font-weight: 800;
+      color: #38bdf8;
+      display: block;
+    }
+    .stat .l {
+      font-size: clamp(13px, 1.3vw, 15px);
+      color: var(--mute);
+      margin-top: 6px;
+    }
+    .grid2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .grid3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 16px;
+    }
+    @media (max-width: 800px) {
+      .grid2, .grid3, .metric-grid { grid-template-columns: 1fr; }
+    }
+    .box {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      padding: 22px 20px;
+      min-height: 110px;
+    }
+    .box p {
+      font-size: clamp(15px, 1.6vw, 18px);
+      margin: 0;
+      line-height: 1.7;
+    }
+    .callout {
+      background: rgba(37,99,235,0.15);
+      border-right: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-top: 18px;
+      color: #bfdbfe;
+      font-size: clamp(15px, 1.6vw, 18px);
+      line-height: 1.7;
+    }
+    .callout.warn {
+      background: rgba(245,158,11,0.12);
+      border-right-color: var(--yellow);
+      color: #fde68a;
+    }
+    .callout.ok {
+      background: rgba(16,185,129,0.12);
+      border-right-color: var(--green);
+      color: #6ee7b7;
+    }
+    .callout.danger {
+      background: rgba(239,68,68,0.12);
+      border-right-color: var(--red);
+      color: #fca5a5;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: clamp(15px, 1.6vw, 18px);
+      margin-top: 12px;
+    }
+    th {
+      background: rgba(37,99,235,0.35);
+      color: #fff;
+      padding: 14px 16px;
+      text-align: right;
+    }
+    td {
+      padding: 13px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      color: #cbd5e1;
+    }
+    tr:hover td { background: rgba(255,255,255,0.03); }
+    .up { color: #6ee7b7; font-weight: 700; }
+    .down { color: #fca5a5; }
+    .pill {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 14px;
+      margin: 4px;
+    }
+    .pill.g { background: #064e3b; color: #6ee7b7; }
+    .pill.y { background: #78350f; color: #fcd34d; }
+    .pill.b { background: #1e3a8a; color: #93c5fd; }
+    .pill.r { background: #7f1d1d; color: #fca5a5; }
+    .pipe {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin: 14px 0;
+    }
+    .pipe span {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #7dd3fc;
+    }
+    .pipe .arr { background: none; border: none; color: var(--mute); }
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 10px 0;
+      font-size: 17px;
+    }
+    .bar-row .label {
+      width: 120px;
+      color: #94a3b8;
+      flex-shrink: 0;
+      font-size: 16px;
+    }
+    .bar-track {
+      flex: 1;
+      height: 14px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #2563eb, #38bdf8);
+    }
+    .bar-row .val {
+      width: 56px;
+      text-align: left;
+      color: #7dd3fc;
+      font-weight: 700;
+      font-size: 16px;
+    }
+    .metric-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 18px;
+      margin-top: 22px;
+    }
+    .metric-card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 18px;
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 200px;
+      justify-content: flex-start;
+    }
+    .metric-card .name {
+      font-size: clamp(18px, 2vw, 22px);
+      font-weight: 800;
+      color: #e2e8f0;
+    }
+    .metric-card .value {
+      font-size: clamp(32px, 4vw, 42px);
+      font-weight: 800;
+      color: #38bdf8;
+      line-height: 1.1;
+    }
+    .metric-card .desc {
+      font-size: clamp(15px, 1.7vw, 18px);
+      color: #cbd5e1;
+      line-height: 1.7;
+      margin: 0;
+    }
+    .toc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 28px;
+      margin-top: 12px;
+    }
+    .toc-grid span {
+      color: #cbd5e1;
+      font-size: clamp(16px, 1.7vw, 19px);
+      padding: 6px 0;
+    }
+    .nav {
+      position: fixed;
+      bottom: 22px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 18px;
+      z-index: 30;
+    }
+    .nav button {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.25);
+      color: #fff;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 20px;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .nav button:hover {
+      background: rgba(255,255,255,0.22);
+      transform: scale(1.06);
+    }
+    .nav .prog {
+      color: #e2e8f0;
+      font-size: 16px;
+      min-width: 80px;
+      text-align: center;
+      font-weight: 600;
+    }
+    .topbar {
+      position: fixed;
+      top: 18px;
+      left: 22px;
+      z-index: 30;
+    }
+    .topbar a {
+      color: #94a3b8;
+      text-decoration: none;
+      font-size: 15px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .topbar a:hover { color: #e2e8f0; background: rgba(255,255,255,0.1); }
+
+  
+    .shot-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .shot-grid figure {
+      margin: 0;
+      background: rgba(0,0,0,0.35);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px;
+      overflow: hidden;
+      padding: 0;
+    }
+    .shot-grid img {
+      width: 100%;
+      height: auto;
+      display: block;
+      object-fit: cover;
+      max-height: 28vh;
+      object-position: top center;
+    }
+    .shot-grid figcaption {
+      font-size: 13px;
+      color: #94a3b8;
+      padding: 6px 10px 8px;
+      text-align: center;
+    }
+    .chart-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .chart-row img {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: #000;
+      max-height: 36vh;
+      object-fit: contain;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="topbar"><a href="index.html">← بازگشت</a></div>
+  <div id="deck">
+
+
+    <!-- 1 -->
+    <section class="slide active">
+      <span class="badge">ارائه مدیریتی · گزارش کامل</span>
+      <h1>سامانه تشخیص <span>ریسک بیمه‌ای</span><br>مسئولیت کارفرما</h1>
+      <p>نتایج پروژه ارزیابی ریسک برای مدیریت · ۲۰٬۵۴۰ بیمه‌نامه (۱۴۰۱–۱۴۰۳) · امتیاز قرارداد و مشتری · مدل بهبودیافته</p>
+      <div class="stats">
+        <div class="stat"><span class="n">۲۰٬۵۴۰</span><span class="l">بیمه‌نامه</span></div>
+        <div class="stat"><span class="n">۳ سال</span><span class="l">۱۴۰۱–۱۴۰۳</span></div>
+        <div class="stat"><span class="n">۰٫۴۶</span><span class="l">Loss Ratio</span></div>
+        <div class="stat"><span class="n">۰٫۷۶</span><span class="l">AUC</span></div>
+        <div class="stat"><span class="n">۳٫۸×</span><span class="l">Lift@۵٪</span></div>
+        <div class="stat"><span class="n">۶۹٪</span><span class="l">پوشش شعبه</span></div>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="slide">
+      <h2>فهرست ارائه</h2>
+      <div class="toc-grid">
+        <span>۱. خلاصه برای مدیریت</span><span>۲. داده و آماده‌سازی</span>
+        <span>۳. نسبت خسارت و سبد</span><span>۴. ترکیب عوامل ریسک</span>
+        <span>۵. مشتریان کلیدی</span><span>۶. امتیاز نماینده</span>
+        <span>۷. نسخه اول مدل</span><span>۸. نسخه بهبودیافته</span>
+        <span>۹. مسیر انتخاب مدل</span><span>۱۰. شفافیت مدل</span>
+        <span>۱۱. ارزش برای کسب‌وکار</span><span>۱۲. نحوه استفاده در صدور</span>
+        <span>۱۳. امتیاز مشتری</span><span>۱۴. مسیر پیاده‌سازی</span>
+        <span>۱۵. محدودیت‌ها</span><span>۱۶. ابزار پورتفوی مشتری</span>
+        <span>۱۷. گام‌های بعدی</span>
+      </div>
+    </section>
+
+    
+    <section class="slide">
+      <h2>چطور اعداد را بخوانیم؟ (۱)</h2>
+      <p style="color:#94a3b8;margin-bottom:4px">معیارهای سبد و تفکیک مدل</p>
+      <div class="metric-grid">
+        <div class="metric-card">
+          <div class="name">Loss Ratio</div>
+          <div class="value">۰٫۴۶</div>
+          <p class="desc">مبلغ خسارت ÷ حق‌بیمه. به ازای هر واحد حق‌بیمه حدود ۰٫۴۶ خسارت در سبد کل.</p>
+        </div>
+        <div class="metric-card">
+          <div class="name">نرخ خسارت</div>
+          <div class="value">۲٫۴٪</div>
+          <p class="desc">سهم قراردادهای دارای خسارت. رویداد نادر — بنابراین Accuracy معیار مناسبی نیست.</p>
+        </div>
+        <div class="metric-card">
+          <div class="name">AUC</div>
+          <div class="value">۰٫۷۶</div>
+          <p class="desc">قدرت تفکیک خسارت از غیرخسارت. ۰٫۵ تصادفی · ۰٫۷+ خوب · ۱ کامل.</p>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="slide">
+      <h2>چطور اعداد را بخوانیم؟ (۲)</h2>
+      <p style="color:#94a3b8;margin-bottom:4px">معیارهای اولویت‌بندی و تصمیم</p>
+      <div class="metric-grid">
+        <div class="metric-card">
+          <div class="name">Lift @ ۵٪ / ۱۰٪</div>
+          <div class="value">۳٫۸× / ۳×</div>
+          <p class="desc">چند برابر بودن نرخ خسارت در بالای امتیاز نسبت به میانگین. پایه تعیین آستانه ارجاع.</p>
+        </div>
+        <div class="metric-card">
+          <div class="name">Credibility</div>
+          <div class="value">تعدیل سابقه</div>
+          <p class="desc">امتیاز مشتری/نماینده با وزن حجم سابقه. سابقه کم به میانگین سبد کشیده می‌شود.</p>
+        </div>
+        <div class="metric-card">
+          <div class="name">Hold-out زمانی</div>
+          <div class="value">۱۴۰۳</div>
+          <p class="desc">آموزش روی ۱۴۰۱–۱۴۰۲ و آزمون روی ۱۴۰۳ — شبیه‌سازی استفاده روی قراردادهای جدید.</p>
+        </div>
+      </div>
+    </section>
+
+
+
+    <!-- 3 -->
+    <section class="slide">
+      <h2><span class="num">۱</span> خلاصه برای مدیریت</h2>
+      <p>هدف: ساخت لایه تحلیلی قابل اندازه‌گیری برای کمک به کارشناس در سنجش ریسک.</p>
+      <div class="grid2">
+        <div class="box"><h3>ریسک قرارداد</h3><p>متراژ، سرمایه، حق‌بیمه، تخفیف، نوع اسکلت، شعبه</p></div>
+        <div class="box"><h3>ریسک مشتری</h3><p>سابقه قراردادها، خسارت، Credibility تعدیل‌شده</p></div>
+      </div>
+      <div class="pipe">
+        <span>داده خام</span><span class="arr">←</span>
+        <span>پاکسازی</span><span class="arr">←</span>
+        <span>تحلیل متقابل</span><span class="arr">←</span>
+        <span>Credibility</span><span class="arr">←</span>
+        <span>مدل ML</span><span class="arr">←</span>
+        <span>امتیاز + آستانه</span>
+      </div>
+      <div class="callout">این لایه مکمل تجربه کارشناس است — نه جایگزین آن.</div>
+    </section>
+
+    <!-- 4 -->
+    <section class="slide">
+      <h2><span class="num">۲</span> داده‌ای که در اختیار داشتیم</h2>
+      <p><strong>۲۰٬۵۴۰ بیمه‌نامه</strong> با حدود ۴۵ ستون: شناسه، بیمه‌گذار، نماینده، تاریخ، نوع اسکلت، متراژ، سرمایه، حق‌بیمه، تخفیف، خسارت، شعبه.</p>
+      <div class="stats">
+        <div class="stat"><span class="n">۶٬۴۱۳</span><span class="l">سال ۱۴۰۱</span></div>
+        <div class="stat"><span class="n">۶٬۸۹۸</span><span class="l">سال ۱۴۰۲</span></div>
+        <div class="stat"><span class="n">۷٬۲۲۹</span><span class="l">سال ۱۴۰۳</span></div>
+        <div class="stat"><span class="n">۴۸۵</span><span class="l">دارای خسارت</span></div>
+      </div>
+      <div class="callout warn">branch و مبلغ خسارت فقط برای حدود ۶۹٪ ردیف‌ها (merge_status = both) موجود است.</div>
+    </section>
+
+    <section class="slide">
+      <h2>آماده‌سازی داده</h2>
+      <div class="grid2">
+        <div class="box">
+          <h3>منابع</h3>
+          <p>فایل‌های چندساله بیمه‌نامه (۱۴۰۱–۱۴۰۳) · اطلاعات خسارت · واحد صدور و نماینده</p>
+        </div>
+        <div class="box">
+          <h3>اقدامات پاکسازی</h3>
+          <p>یکپارچه‌سازی سال‌ها · استخراج نام شعبه · تبدیل تاریخ و پرچم خسارت · محاسبه نسبت‌ها</p>
+        </div>
+        <div class="box">
+          <h3>ویژگی‌های محاسبه‌شده</h3>
+          <p>Loss Ratio · سرمایه به ازای متر · نرخ مؤثر حق‌بیمه · گروه‌بندی متراژ / تخفیف / سرمایه</p>
+        </div>
+        <div class="box">
+          <h3>خروجی پایدار</h3>
+          <p>ذخیره نسخه پاک (<code>insurance_clean.pkl</code>) برای تکرارپذیری تحلیل و مدل</p>
+        </div>
+      </div>
+      <div class="callout ok">همه تحلیل‌ها و مدل‌سازی روی همین نسخه پاک و با منطق زمانی انجام شده است.</div>
+    </section>
+
+    <section class="slide">
+      <h2>تحلیل توصیفی؛ تخفیف و اندازه</h2>
+      <div class="grid2">
+        <div class="box">
+          <h3>تخفیف فنی</h3>
+          <p>بیشترین حجم بیمه‌نامه در بازه ۲۰–۵۰٪ تخفیف است. نرخ خسارت در تخفیف‌های خیلی بالا (~۵۰٪+) کمی بالاتر دیده می‌شود.</p>
+        </div>
+        <div class="box">
+          <h3>متراژ و سرمایه</h3>
+          <p>با بزرگ‌تر شدن پروژه، نرخ خسارت افزایش می‌یابد. نسبت خسارت در گروه‌های متوسط/بزرگ متراژ بالاتر است.</p>
+        </div>
+      </div>
+      <div class="callout">این الگوها نشان می‌دهد اندازه قرارداد و سطح تخفیف باید در امتیازدهی دیده شوند — نه فقط به‌صورت جداگانه.</div>
+    </section>
+
+    <section class="slide">
+      <h2>تحلیل توصیفی؛ تمرکز و پراکندگی</h2>
+      <div class="grid2">
+        <div class="box">
+          <h3>توزیع مشتری</h3>
+          <p>اکثر بیمه‌گذاران ۱ تا چند بیمه‌نامه دارند؛ تعداد کمی مشتری با ده‌ها قرارداد وجود دارد (دم بلند).</p>
+        </div>
+        <div class="box">
+          <h3>تمرکز حق‌بیمه</h3>
+          <p>بخش قابل‌توجهی از حق‌بیمه کل در اختیار درصد کمی از مشتریان بزرگ است — ریسک تمرکز سبد.</p>
+        </div>
+        <div class="box">
+          <h3>مشتری و واحد صدور</h3>
+          <p>نسبت خسارت در برابر حجم حق‌بیمه برای شناسایی نقاط پرت و واحدهای حساس ترسیم شده است.</p>
+        </div>
+        <div class="box">
+          <h3>تعامل عوامل</h3>
+          <p>اثر متقابل شعبه × حجم و تخفیف × متراژ در heatmap و نمودارهای متقابل بررسی شده است.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2>ابزار آزمایشی پورتفوی مشتری / واحد</h2>
+      <p style="margin-bottom:8px">یک اپلیکیشن ساده آزمایشی برای مشاهده پورتفوی هر مشتری و واحد صدور ساخته شده است (Gradio).</p>
+      <div class="shot-grid">
+        <figure>
+          <img src="assets/app_page_9.png" alt="ورود کد ملی مشتری">
+          <figcaption>۱. ورود شناسه مشتری</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/app_page_10.png" alt="خلاصه پورتفوی">
+          <figcaption>۲. خلاصه پورتفوی</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/app_page_11.png" alt="سابقه خسارت">
+          <figcaption>۳. سابقه خسارت</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/app_page_12.png" alt="ارزیابی ریسک">
+          <figcaption>۴. ارزیابی و پیشنهاد اقدام</figcaption>
+        </figure>
+      </div>
+      <div class="callout ok" style="margin-top:12px">
+        هدف: دموی سریع برای کارشناس — مشاهده تاریخچه، Loss Ratio و پیشنهاد اقدام (نگهداری / بررسی) بدون نیاز به اکسل.
+      </div>
+    </section>
+
+
+    <!-- 5 -->
+    
+
+    <!-- 6 -->
+    <section class="slide">
+      <h2><span class="num">۳</span> نسبت خسارت و ساختار ریسک</h2>
+      <div class="stats">
+        <div class="stat"><span class="n">۰٫۴۶</span><span class="l">LR سبد کل</span></div>
+        <div class="stat"><span class="n">~۲۰</span><span class="l">میانگین LR در صورت خسارت</span></div>
+        <div class="stat"><span class="n">۲٫۴٪</span><span class="l">نرخ رخداد</span></div>
+      </div>
+      <div class="callout" style="margin-top:14px">
+        شدت در صورت وقوع بالاست؛ مدل اصلی فرکانس را هدف می‌گیرد و مدل شدت به‌صورت اختیاری اضافه شده است.
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="slide">
+      <h2><span class="num">۴</span> ترکیب عوامل؛ تصویر دقیق‌تر ریسک</h2>
+      <div class="grid2">
+        <div class="box">
+          <h3>شعبه × حجم حق‌بیمه</h3>
+          <p>تأثیر اندازه بیمه‌نامه بر LR در شعب مختلف یکسان نیست — تعامل واقعی (خطوط غیرموازی).</p>
+        </div>
+        <div class="box">
+          <h3>تخفیف × متراژ</h3>
+          <p>ترکیب درصد تخفیف فنی و گروه متراژ الگوهای ریسک متفاوت نشان می‌دهد.</p>
+        </div>
+      </div>
+      <div class="callout ok">مدل‌های درختی این تعاملات را بدون تعریف دستی یاد می‌گیرند.</div>
+    </section>
+
+    <!-- 8 -->
+    <section class="slide">
+      <h2><span class="num">۵</span> تمرکز حق‌بیمه و مشتریان کلیدی</h2>
+      <ul>
+        <li>~۱۱٬۹۰۰ بیمه‌گذار یکتا در کل داده</li>
+        <li>۲۰٪ بالای مشتریان ≈ <strong>۶۳٪</strong> حق‌بیمه کل</li>
+        <li>نمودار ربع حجم–ریسک: مشتریان بزرگ و پرریسک در اولویت نظارت</li>
+      </ul>
+      <div class="callout warn">تمرکز بالا یعنی چند مشتری بزرگ می‌توانند نتیجه سبد را جابه‌جا کنند.</div>
+    </section>
+
+    <!-- 9 -->
+    <section class="slide">
+      <h2><span class="num">۶</span> امتیاز نماینده با تعدیل سابقه</h2>
+      <p>امتیاز تعدیل‌شده Bühlmann:</p>
+      <p style="color:#7dd3fc;font-family:monospace;direction:ltr;text-align:left;margin:8px 0">score = z × LR_own + (1−z) × LR_portfolio</p>
+      <p>z با حجم حق‌بیمه رشد می‌کند؛ سابقه کم → کشش به میانگین سبد.</p>
+      <div class="grid2">
+        <div class="box"><h3>مزیت</h3><p>جلوگیری از برچسب «پرریسک» به‌خاطر یک خسارت تصادفی</p></div>
+        <div class="box"><h3>کاربرد</h3><p>امتیاز پایه مشتری/نماینده کنار یا قبل از مدل ML</p></div>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section class="slide">
+      <h2><span class="num">۷</span> نسخه اول مدل امتیازدهی</h2>
+      <ul>
+        <li>HistGradientBoostingClassifier · احتمال خسارت</li>
+        <li>۶ ویژگی: حق‌بیمه، سرمایه، متراژ، تخفیف، شعبه، نوع اسکلت</li>
+        <li>دسته و missing به‌صورت native</li>
+        <li>تقسیم زمانی: آموزش ۱۴۰۱–۱۴۰۲ · آزمون ۱۴۰۳</li>
+      </ul>
+      <div class="stats">
+        <div class="stat"><span class="n">۰٫۷۵۸</span><span class="l">AUC</span></div>
+        <div class="stat"><span class="n">۰٫۰۵۱</span><span classn></div>
+        <div class="stat"><span class="n">۳٫۴×</span><span class="l">Lift@۵٪</span></div>
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section class="slide">
+      <h2><span class="num">۸</span> نسخه بهبودیافته مدل</h2>
+      <p>ویژگی‌های اضافه: log حق‌بیمه / سرمایه / متراژ · capital/m² · نرخ مؤثر</p>
+      
+      <table>
+        <thead><tr><th>معیار</th><th>مدل پایه</th><th>مدل نهایی</th></tr></thead>
+        <tbody>
+          <tr><td>AUC</td><td>۰٫۷۶</td><td>۰٫۷۶</td></tr>
+          <tr><td>Lift @ ۵٪</td><td>۳٫۴×</td><td class="up">۳٫۸×</td></tr>
+          <tr><td>Lift @ ۱۰٪</td><td>۲٫۶×</td><td class="up">۳٫۰×</td></tr>
+        </tbody>
+      </table>
+
+      <div class="callout ok">رتبه‌بندی پایدار روی hold-out زمانی — مناسب اولویت‌بندی ارجاع عملیاتی.</div>
+
+      <p style="margin-top:10px;font-size:12px;color:#94a3b8;line-height:1.65">
+        <strong>AUC:</strong> قدرت تفکیک خسارت از غیرخسارت &nbsp;·&nbsp;
+        &nbsp;
+        <strong>Lift:</strong> چند برابر بودن تمرکز خسارت در بالای امتیاز نسبت به میانگین
+      </p>
+
+    </section>
+
+    <!-- 12 -->
+    <section class="slide">
+      <h2>مسیر انتخاب‌شده برای مدل</h2>
+      <div class="grid2">
+        <div class="box">
+          <h3>ویژگی‌های نهایی</h3>
+          <p>حق‌بیمه، سرمایه، متراژ، تخفیف، شعبه، نوع اسکلت به‌همراه تبدیل‌های لگاریتمی و نرخ مؤثر</p>
+        </div>
+        <div class="box">
+          <h3>الگوریتم</h3>
+          <p>HistGradientBoosting با پشتیبانی native از داده دسته‌ای و مقادیر گم‌شده — مناسب لپ‌تاپ</p>
+        </div>
+        <div class="box">
+          <h3>ارزیابی</h3>
+          <p>آموزش روی ۱۴۰۱–۱۴۰۲ و آزمون روی ۱۴۰۳ برای نزدیک‌بودن به شرایط واقعی صدور</p>
+        </div>
+        <div class="box">
+          <h3>خروجی عملیاتی</h3>
+          <p>امتیاز قرارداد و مشتری برای اولویت‌بندی ارجاع بر اساس Lift در دهک‌های بالا</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 13 -->
+    <section class="slide">
+      <h2><span class="num">۱۰</span> شفافیت مدل؛ چه چیزی مهم است؟</h2>
+      <p style="margin-bottom:8px;color:#94a3b8;font-size:12.5px">Permutation importance (مhold-out)</p>
+      <div class="bar-row"><span class="label">شعبه</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span class="val">بالا</span></div>
+      <div class="bar-row"><span class="label">حق‌بیمه</span><div class="bar-track"><div class="bar-fill" style="width:78%"></div></div><span class="val">بالا</span></div>
+      <div class="bar-row"><span class="label">سرمایه</span><div class="bar-track"><div class="bar-fill" style="width:32%"></div></div><span class="val">متوسط</span></div>
+      <div class="bar-row"><span class="label">نوع اسکلت</span><div class="bar-track"><div class="bar-fill" style="width:10%"></div></div><span class="val">کم</span></div>
+      <div class="bar-row"><span class="label">متراژ / تخفیف</span><div class="bar-track"><div class="bar-fill" style="width:6%"></div></div><span class="val">کم</span></div>
+      <div class="callout">Partial Dependence برای درایورهای عددی نیز در نوت‌بوک مدل تولید شده است.</div>
+    </section>
+
+    <!-- 14 -->
+    <section class="slide">
+      <h2><span class="num">۱۱</span> ارزش مدل برای کسب‌وکار</h2>
+      <ul>
+        <li>منحنی ROC و Precision-Recall</li>
+        <li>Calibration: هم‌خوانی احتمال پیش‌بینی با فراوانی واقعی</li>
+        <li>Gains / Lift: سهم خسارت‌های واقعی در دهک‌های بالای امتیاز</li>
+      </ul>
+      <div class="grid3" style="margin-top:12px">
+        <div class="box"><h3>۵٪ بالا</h3><p>Lift ≈ ۳٫۸×</p></div>
+        <div class="box"><h3>۱۰٪ بالا</h3><p>Lift ≈ ۳٫۰×</p></div>
+        <div class="box"><h3>معیار اصلی</h3><p>Lift و AUC برای اولویت‌بندی</p></div>
+      </div>
+    </section>
+
+    <!-- 15 -->
+    <section class="slide">
+      <h2><span class="num">۱۲</span> پیشنهاد نحوه به‌کارگیری در صدور</h2>
+      <table>
+        <thead><tr><th>گروه امتیاز</th><th>اقدام</th><th>منطق</th></tr></thead>
+        <tbody>
+          <tr><td>۵٪ بالای امتیاز</td><td>ارجاع / بارگذاری حق‌بیمه</td><td>بیشترین تمرکز خسارت</td></tr>
+          <tr><td>۵ تا ۱۵٪ بعدی</td><td>بررسی کارشناس</td><td>ریسک متوسط تا بالا</td></tr>
+          <tr><td>۵۰٪ پایین امتیاز</td><td>مسیر سریع / پذیرش</td><td>سهم کم از خسارت‌های واقعی</td></tr>
+        </tbody>
+      </table>
+      <div class="callout">نهایی‌سازی cut-off باید با تیم صدور روی gains chart انجام شود.</div>
+
+      <p style="margin-top:8px;font-size:12px;color:#94a3b8">
+        Lift یعنی در آن بازه از امتیاز، نرخ خسارت واقعی چند برابر میانگین سبد است.
+      </p>
+
+    </section>
+
+    <!-- 16 -->
+    <section class="slide">
+      <h2><span class="num">۱۳</span> امتیاز ریسک در سطح مشتری</h2>
+      <ul>
+        <li>میانگین وزنی (با حق‌بیمه) امتیاز قراردادهای همان مشتری</li>
+        <li>سازگاری کامل بین نمای قرارداد و مشتری</li>
+        <li>قابل ترکیب با Credibility برای سابقه کم</li>
+      </ul>
+      <div class="stats">
+        <div class="stat"><span class="n">۷٬۲۲۹</span><span class="l">قرارداد ۱۴۰۳</span></div>
+        <div class="stat"><span class="n">۵٬۵۴۳</span><span class="l">مشتری امتیازدار</span></div>
+      </div>
+      <div class="callout ok">فایل‌ها: policy_risk_scores_best.xlsx · customer_risk_scores_best.xlsx</div>
+    </section>
+
+    <!-- 17 -->
+    <section class="slide">
+      <h2><span class="num">۱۴</span> مسیر پیاده‌سازی و نگهداری</h2>
+      <div class="grid2">
+        <div class="box"><h3>امتیاز قرارداد</h3><p>۱۱ ویژگی · HGB · تقسیم زمانی · بازآموزی سالانه</p></div>
+        <div class="box"><h3>امتیاز مشتری</h3><p>تجمیع وزنی + اختیاری Credibility</p></div>
+        <div class="box"><h3>آستانه‌ها</h3><p>بر اساس gains با کارشناس</p></div>
+        <div class="box"><h3>پایش</h3><p>ردیابی ماهانهزیع امتیاز</p></div>
+      </div>
+      <div class="callout">کل pipeline روی لپ‌تاپ در کمتر از یک دقیقه اجرا می‌شود · بدون GPU.</div>
+    </section>
+
+    <!-- 18 -->
+    <section class="slide">
+      <h2><span class="num">۱۵</span> محدودیت‌ها و ریسک‌های اجرایی</h2>
+      <ul>
+        <li>ناقص بودن branch/خسارت برای ~۳۱٪ ردیف‌ها</li>
+        <li>نادر بودن خسارت → Precision در آستانه‌های سخت پایین است</li>
+        <li>تمرکز مدل روی فرکانس؛ شدت اختیاری است</li>
+        <li>بدون داده خارجی (ریسک جغرافیایی مستقل و …)</li>
+        <li>تغییر ترکیب سبد در آینده ممکن است نیاز به بازتنظیم داشته باشد</li>
+      </ul>
+    </section>
+
+    <!-- 19 -->
+    <section class="slide">
+      <h2><span class="num">۱۶</span> گام‌های بعدی پیشنهادی</h2>
+      <ol>
+        <li>بازبینی اهمیت ویژگی با تیم صدور و انطباق</li>
+        <li>تعیین cut-off عملیاتی روی policy_risk_score</li>
+        <li>اتصال امتیاز مدل به Credibility نمایندگان</li>
+        <li>اجرای <code>model_improved.ipynb</code> و استفاده از لیست‌های Excel</li>
+        <li>(اختیاری) پایش شیفت سالانه و بازآموزی</li>
+      </ol>
+    </section>
+
+    <!-- 20 -->
+    <section class="slide">
+      <h2>فایل‌ها و ابزارهای آماده‌شده</h2>
+      <div class="grid2">
+        <div class="box"><h3>نوت‌بوک‌ها</h3><p>advanced_analysis.ipynb<br>model_improved.ipynb</p></div>
+        <div class="box"><h3>داده</h3><p>insurance_clean.pkl<br>complete_insurance_data.xlsx</p></div>
+        <div class="box"><h3>امتیازها</h3><p>policy_risk_scores_best.xlsx<br>customer_risk_scores_best.xlsx</p></div>
+        <div class="box"><h3>تحلیل و اپ</h3><p>feature_importance_best.xlsx<br>نمودارهای outputs/<br>اپ آزمایشی پورتفوی مشتری (Gradio)</p></div>
+      </div>
+      <div class="callout" style="margin-top:12px">وابستگی: pandas · scikit-learn · matplotlib — بدون torch</div>
+    </section>
+
+    <!-- 21 -->
+    <section class="slide">
+      <h2>چک‌لیست تحویل به مدیریت</h2>
+      <div class="grid2">
+        <div class="box"><h3>✓ انجام‌شده</h3><p>• مدل hold-out زمانی<br>• مقایسه پایه/بهبودیافته<br>• Explainability<br>• لیست امتیاز قرارداد و مشتری<br>• Credibility</p></div>
+        <div class="box"><h3>○ نیازمند تصمیم</h3><p>• آستانه ارجاع/بارگذاری<br>• تایید درایورها با انطباق<br>• مالک پایش ماهانه<br>• تقویم بازآموزی سالانه</p></div>
+      </div>
+    </section>
+
+    <!-- 22 -->
+    <section class="slide">
+      <h2>پیام اصلی برای مدیریت</h2>
+      <div class="grid3">
+        <div class="box"><h3>قابل استفاده</h3><p>امتیاز قرارداد و مشتری همین الان قابل ارجاع است</p></div>
+        <div class="box"><h3>قابل توضیح</h3><p>درایورها و اهمیت ویژگی شفاف‌اند</p></div>
+        <div class="box"><h3>قابل نگهداری</h3><p>سبک، روی لپ‌تاپ، بازآموزی سالانه</p></div>
+      </div>
+      <div class="callout ok" style="margin-top:14px">
+        ارزش اصلی: اولویت‌بندی هوشمندانه کار کارشناس روی ۵–۱۵٪ پرریسک، نه جایگزینی حکم کارشناسی.
+      </div>
+    </section>
+
+    <!-- 23 -->
+    <section class="slide">
+      <h2>جمع‌بندی</h2>
+      <div style="margin:8px 0 14px">
+        <span class="pill g">داده پاک</span>
+        <span class="pill y">متقابل</span>
+        <span class="pill y">Credibility</span>
+        <span class="pill b">HGB بهبودیافته</span>
+        <span class="pill b">Explainability</span>
+        <span class="pill r">آستانه</span>
+      </div>
+      <ul>
+        <li>بهترین مدل: ویژگی‌های مهندسی‌شده + HGB منظم‌شده</li>
+        <li>معیار موفقیت عملیاتی: Lift و AUC روی hold-out زمانی</li>
+        <li>از target encoding نماینده بدون کنترل نشتی پرهیز شود</li>
+      </ul>
+    </section>
+
+    <!-- 24 -->
+    <section class="slide">
+      <h2>پایان ارائه</h2>
+      <p style="margin-bottom:14px">یک pipeline سبک، قابل تکرار و قابل اجرا روی لپ‌تاپ برای امتیازدهی ریسک قرارداد و مشتری آماده است.</p>
+      <div class="stats">
+        <div class="stat"><span class="n">۰٫۷۶</span><span class="l">AUC</span></div>
+        <div class="stat"><span class="n">۳٫۸×</span><span class="l">Lift@۵٪</span></div>
+        <div class="stat"><span class="n">&lt;۱min</span><span class="l">زمان اجرا</span></div>
+      </div>
+      <div class="callout" style="margin-top:16px">
+        این لایه تحلیلی مکمل تجربه کارشناس است — نه جایگزین آن.
+      </div>
+      <p style="margin-top:18px;color:#94a3b8;font-size:12.5px">برای مرور سریع به گزارش خلاصه برگردید · index.html</p>
+    </section>
+
+  
+  </div>
+
+  <div class="nav">
+    <button id="prev" aria-label="قبلی" title="اسلاید قبلی">→</button>
+    <span class="prog" id="prog">1 / 29</span>
+    <button id="next" aria-label="بعدی" title="اسلاید بعدی">←</button>
+  </div>
+
+
+  <script>
+    const slides = [...document.querySelectorAll('.slide')];
+    let i = 0;
+    function show(n) {
+      i = Math.max(0, Math.min(slides.length - 1, n));
+      slides.forEach((s, k) => s.classList.toggle('active', k === i));
+      document.getElementById('prog').textContent = (i + 1) + ' / ' + slides.length;
+      slides[i].scrollTop = 0;
+    }
+    document.getElementById('prev').onclick = () => show(i - 1);
+    document.getElementById('next').onclick = () => show(i + 1);
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowDown' || e.key === ' ') {
+        e.preventDefault(); show(i + 1);
+      }
+      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+        e.preventDefault(); show(i - 1);
+      }
+      if (e.key === 'Home') { e.preventDefault(); show(0); }
+      if (e.key === 'End') { e.preventDefault(); show(slides.length - 1); }
+    });
+  </script>
+
+</body>
+</html>

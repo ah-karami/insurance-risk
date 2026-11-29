@@ -1,82 +1,153 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>بیمه سامان - امیرحسین کرمی</title>
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-        body {
-            font-family: Tahoma, Arial, sans-serif;
-            background-color: #f5f5f5;
-            margin: 0;
-            padding: 0;
-            color: #333;
-        }
-        .header {
-            text-align: center;
-            padding: 30px 20px;
-            background-color: #ffffff;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        }
-        .header img {
-            max-width: 180px;
-            height: auto;
-            display: block;
-            margin: 0 auto;
-        }
-        .header h1 {
-            color: #003366;
-            margin: 20px 0 5px 0;
-            font-size: 26px;
-        }
-        .header p {
-            font-size: 18px;
-            color: #555;
-            margin: 0;
-        }
-        .content {
-            max-width: 800px;
-            margin: 30px auto;
-            padding: 30px 20px;
-            background-color: #ffffff;
-            border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-            text-align: center;
-        }
-        .btn {
-            display: inline-block;
-            margin: 10px 15px;
-            padding: 14px 40px;
-            background-color: #003366;
-            color: #ffffff;
-            text-decoration: none;
-            border-radius: 6px;
-            font-weight: bold;
-            font-size: 16px;
-            transition: background-color 0.3s;
-        }
-        .btn:hover {
-            background-color: #00509e;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ارائه مدیریتی — ارزیابی ریسک بیمه سامان</title>
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: 'Vazirmatn', Tahoma, sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(145deg, #0f172a 0%, #1e3a8a 55%, #0ea5e9 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+    }
+    .card {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.18);
+      backdrop-filter: blur(14px);
+      border-radius: 28px;
+      padding: 56px 48px 44px;
+      max-width: 620px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.35);
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.25);
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 15px;
+      margin-bottom: 22px;
+      color: #e0f2fe;
+    }
+    h1 {
+      font-size: clamp(26px, 4.2vw, 36px);
+      font-weight: 800;
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+    h1 span {
+      background: linear-gradient(90deg, #38bdf8, #a5f3fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .lead {
+      color: #cbd5e1;
+      font-size: 17px;
+      margin-bottom: 28px;
+      line-height: 1.8;
+    }
+    .mini-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+    .mini-stats div {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px;
+      padding: 16px 8px;
+    }
+    .mini-stats .n {
+      display: block;
+      font-weight: 800;
+      font-size: 20px;
+      color: #7dd3fc;
+    }
+    .mini-stats .l {
+      font-size: 12.5px;
+      color: #94a3b8;
+      margin-top: 4px;
+      display: block;
+    }
+    .btns { display: flex; flex-direction: column; gap: 14px; }
+    a.btn {
+      display: block;
+      text-decoration: none;
+      padding: 20px 24px;
+      border-radius: 16px;
+      font-weight: 700;
+      font-size: 18px;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    a.btn:hover { transform: translateY(-2px); }
+    a.btn.summary {
+      background: #fff;
+      color: #0f172a;
+      box-shadow: 0 10px 28px rgba(255,255,255,0.18);
+    }
+    a.btn.full {
+      background: rgba(14,165,233,0.22);
+      color: #fff;
+      border: 1px solid rgba(56,189,248,0.45);
+    }
+    a.btn small {
+      display: block;
+      font-weight: 400;
+      font-size: 14px;
+      opacity: 0.75;
+      margin-top: 6px;
+    }
+    .meta {
+      margin-top: 28px;
+      font-size: 14px;
+      color: #94a3b8;
+      line-height: 1.7;
+    }
+    @media (max-width: 520px) {
+      .mini-stats { grid-template-columns: repeat(2, 1fr); }
+      .card { padding: 36px 22px 28px; }
+    }
+  </style>
 </head>
 <body>
-
-    <div class="header">
-        <!--logo.png-->
-        <img src="logo.png" alt="لوگوی بیمه سامان">
-        
-        <h1>امیرحسین کرمی</h1>
-        <p>کارآموز مدیریت بیمه‌های مسئولیت</p>
+  <div class="card">
+    <span class="badge">ارائه مدیریتی · بیمه سامان</span>
+    <h1>ارائه نتایج <span>ارزیابی ریسک</span><br>مسئولیت کارفرما</h1>
+    <p class="lead">
+      نتایج پروژه امتیازدهی ریسک برای تصمیم‌گیری مدیریت · ۲۰٬۵۴۰ بیمه‌نامه · ۱۴۰۱ تا ۱۴۰۳
+    </p>
+    <div class="mini-stats">
+      <div><span class="n">۲۰٫۵k</span><span class="l">بیمه‌نامه</span></div>
+      <div><span class="n">۰٫۴۶</span><span class="l">Loss Ratio</span></div>
+      <div><span class="n">۰٫۷۶</span><span class="l">AUC مدل</span></div>
+      <div><span class="n">۳٫۸×</span><span class="l">Lift@۵٪</span></div>
     </div>
-
-    <div class="content">
-        <a href="page2.html" class="btn">جزئیات بیشتر</a>
-        <a href="presentation.html" class="btn">گزارش کلی</a>
+    <div class="btns">
+      <a class="btn summary" href="summary.html">
+        خلاصه مدیریتی
+        <small>مرور سریع برای جلسه مدیریت · یافته‌ها و اقدام‌ها</small>
+      </a>
+      <a class="btn full" href="full.html">
+        ارائه کامل
+        <small>جزئیات کامل برای بررسی عمیق‌تر</small>
+      </a>
     </div>
-
+    <p class="meta">
+      حرکت بین اسلایدها با کلیدهای ← → یا دکمه‌های پایین صفحه<br>
+      مناسب پروژکتور · انتقال نرم بین اسلایدها
+    </p>
+  </div>
 </body>
 </html>
